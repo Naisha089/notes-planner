@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Local database
+*.db
+*.sqlite3
+instance/
+
+# Secrets
+.env
+
+# Tests
+.pytest_cache/
+
+# VS Code and Windows
+.vscode/
+Thumbs.db
+desktop.ini
+CONTEXT.md
