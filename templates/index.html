@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notes Planner</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Notes Planner</h1>
+    <button id="new-task" type="button">New task</button>
+  </header>
+
+  <main id="grid"></main>
+
+  <dialog id="popup">
+    <form id="task-form">
+      <input id="title" placeholder="Title" required>
+      <textarea id="description" placeholder="Text" rows="6"></textarea>
+      <div class="actions">
+        <button id="delete" type="button">Delete</button>
+        <button id="close" type="button">Close</button>
+        <button type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

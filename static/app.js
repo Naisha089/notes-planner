@@ -1,0 +1,70 @@
+const grid = document.getElementById("grid");
+const popup = document.getElementById("popup");
+const form = document.getElementById("task-form");
+const titleInput = document.getElementById("title");
+const descriptionInput = document.getElementById("description");
+const deleteButton = document.getElementById("delete");
+
+let currentId = null;
+
+async function loadTasks() {
+  const response = await fetch("/api/tasks");
+  const tasks = await response.json();
+  grid.replaceChildren(...tasks.map(makeCard));
+}
+
+function makeCard(task) {
+  const card = document.createElement("article");
+  card.className = "card";
+  const title = document.createElement("h2");
+  title.textContent = task.title;
+  const text = document.createElement("p");
+  text.textContent = task.description;
+  card.append(title, text);
+  card.addEventListener("click", () => openPopup(task));
+  return card;
+}
+
+function openPopup(task) {
+  currentId = task ? task.id : null;
+  titleInput.value = task ? task.title : "";
+  descriptionInput.value = task ? task.description : "";
+  deleteButton.hidden = !task;
+  popup.showModal();
+}
+
+async function saveTask(event) {
+  event.preventDefault();
+  const response = await fetch(currentId ? `/api/tasks/${currentId}` : "/api/tasks", {
+    method: currentId ? "PUT" : "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title: titleInput.value,
+      description: descriptionInput.value,
+    }),
+  });
+  if (!response.ok) {
+    alert("Could not save. Please add a title.");
+    return;
+  }
+  popup.close();
+  loadTasks();
+}
+
+async function deleteTask() {
+  if (!confirm("Delete this task?")) return;
+  const response = await fetch(`/api/tasks/${currentId}`, { method: "DELETE" });
+  if (!response.ok) {
+    alert("Could not delete.");
+    return;
+  }
+  popup.close();
+  loadTasks();
+}
+
+document.getElementById("new-task").addEventListener("click", () => openPopup(null));
+document.getElementById("close").addEventListener("click", () => popup.close());
+deleteButton.addEventListener("click", deleteTask);
+form.addEventListener("submit", saveTask);
+
+loadTasks();

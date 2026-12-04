@@ -1,7 +1,8 @@
 import sqlite3
 from pathlib import Path
 
-from flask import Flask, g, jsonify, request
+#from flask import Flask, g, jsonify, request
+from flask import Flask, g, jsonify, render_template, request
 
 app = Flask(__name__)
 app.config["DATABASE"] = Path(__file__).parent / "notes.db"
@@ -46,6 +47,9 @@ def find_task(task_id):
     row = get_db().execute("SELECT * FROM task WHERE id = ?", (task_id,)).fetchone()
     return dict(row) if row else None
 
+@app.get("/")
+def home():
+    return render_template("index.html")
 
 @app.get("/api/tasks")
 def list_tasks():
