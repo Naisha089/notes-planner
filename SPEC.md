@@ -2,7 +2,6 @@
 
 ## 1. Goal
 A clean notes app like Google Keep. Each note is called a "task". Any task can have its own stages.
-The bigger goal is to learn Git, GitHub, GitHub Actions and VS Code.
 
 ## 2. Users
 * Now: one user, no login.
