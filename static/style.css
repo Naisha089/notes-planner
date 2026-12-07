@@ -105,3 +105,28 @@ textarea {
   margin-right: auto;
   color: #b3261e;
 }
+
+.colors {
+  display: flex;
+  gap: 8px;
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid #ccc;
+  border-radius: 50%;
+}
+
+.swatch.picked {
+  border-color: #202124;
+}
+
+.white { background: #ffffff; }
+.yellow { background: #fff8b8; }
+.green { background: #e2f6d3; }
+.blue { background: #d4e4ed; }
+.pink { background: #fdcfe8; }
+.purple { background: #e9e3f7; }
+

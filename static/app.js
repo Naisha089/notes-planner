@@ -6,6 +6,13 @@ const descriptionInput = document.getElementById("description");
 const deleteButton = document.getElementById("delete");
 
 let currentId = null;
+let currentColor = "white";
+const swatches = document.querySelectorAll(".swatch");
+
+function pickColor(color) {
+  currentColor = color;
+  swatches.forEach((s) => s.classList.toggle("picked", s.dataset.color === color));
+}
 
 async function loadTasks() {
   const response = await fetch("/api/tasks");
@@ -15,7 +22,7 @@ async function loadTasks() {
 
 function makeCard(task) {
   const card = document.createElement("article");
-  card.className = "card";
+ card.className = "card " + task.color;
   const title = document.createElement("h2");
   title.textContent = task.title;
   const text = document.createElement("p");
@@ -38,9 +45,10 @@ async function saveTask(event) {
   const response = await fetch(currentId ? `/api/tasks/${currentId}` : "/api/tasks", {
     method: currentId ? "PUT" : "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
+        body: JSON.stringify({
       title: titleInput.value,
       description: descriptionInput.value,
+      color: currentColor,
     }),
   });
   if (!response.ok) {
@@ -67,4 +75,6 @@ document.getElementById("close").addEventListener("click", () => popup.close());
 deleteButton.addEventListener("click", deleteTask);
 form.addEventListener("submit", saveTask);
 
+
+swatches.forEach((s) => s.addEventListener("click", () => pickColor(s.dataset.color)));
 loadTasks();

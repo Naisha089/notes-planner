@@ -36,11 +36,18 @@ def close_db(error):
         db.close()
 
 
+
+COLORS = ["white", "yellow", "green", "blue", "pink", "purple"]
+
+
 def read_input():
     data = request.get_json(silent=True) or {}
     title = str(data.get("title", "")).strip()
     description = str(data.get("description", "")).strip()
-    return title, description
+    color = data.get("color", "white")
+    if color not in COLORS:
+        color = "white"
+    return title, description, color
 
 
 def find_task(task_id):
@@ -59,13 +66,13 @@ def list_tasks():
 
 @app.post("/api/tasks")
 def create_task():
-    title, description = read_input()
+    title, description, color = read_input()
     if not title:
         return jsonify(error="Title is required"), 400
     with get_db() as db:
         cursor = db.execute(
-            "INSERT INTO task (title, description) VALUES (?, ?)",
-            (title, description),
+            "INSERT INTO task (title, description, color) VALUES (?, ?, ?)",
+            (title, description, color),
         )
     return jsonify(find_task(cursor.lastrowid)), 201
 
@@ -74,13 +81,13 @@ def create_task():
 def update_task(task_id):
     if not find_task(task_id):
         return jsonify(error="Task not found"), 404
-    title, description = read_input()
+    title, description, color = read_input()
     if not title:
         return jsonify(error="Title is required"), 400
     with get_db() as db:
         db.execute(
-            "UPDATE task SET title = ?, description = ? WHERE id = ?",
-            (title, description, task_id),
+            "UPDATE task SET title = ?, description = ? ,color = ? WHERE id = ?",
+            (title, description, color, task_id),
         )
     return jsonify(find_task(task_id))
 
