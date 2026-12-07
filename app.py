@@ -1,7 +1,6 @@
 import sqlite3
 from pathlib import Path
 
-#from flask import Flask, g, jsonify, request
 from flask import Flask, g, jsonify, render_template, request
 
 app = Flask(__name__)
@@ -36,7 +35,6 @@ def close_db(error):
         db.close()
 
 
-
 COLORS = ["white", "yellow", "green", "blue", "pink", "purple"]
 
 
@@ -47,32 +45,35 @@ def read_input():
     color = data.get("color", "white")
     if color not in COLORS:
         color = "white"
-    return title, description, color
+    pinned = 1 if data.get("pinned") else 0
+    return title, description, color, pinned
 
 
 def find_task(task_id):
     row = get_db().execute("SELECT * FROM task WHERE id = ?", (task_id,)).fetchone()
     return dict(row) if row else None
 
+
 @app.get("/")
 def home():
     return render_template("index.html")
 
+
 @app.get("/api/tasks")
 def list_tasks():
-    rows = get_db().execute("SELECT * FROM task ORDER BY id DESC").fetchall()
+    rows = get_db().execute("SELECT * FROM task ORDER BY pinned DESC, id DESC").fetchall()
     return jsonify([dict(row) for row in rows])
 
 
 @app.post("/api/tasks")
 def create_task():
-    title, description, color = read_input()
+    title, description, color, pinned = read_input()
     if not title:
         return jsonify(error="Title is required"), 400
     with get_db() as db:
         cursor = db.execute(
-            "INSERT INTO task (title, description, color) VALUES (?, ?, ?)",
-            (title, description, color),
+            "INSERT INTO task (title, description, color, pinned) VALUES (?, ?, ?, ?)",
+            (title, description, color, pinned),
         )
     return jsonify(find_task(cursor.lastrowid)), 201
 
@@ -81,13 +82,13 @@ def create_task():
 def update_task(task_id):
     if not find_task(task_id):
         return jsonify(error="Task not found"), 404
-    title, description, color = read_input()
+    title, description, color, pinned = read_input()
     if not title:
         return jsonify(error="Title is required"), 400
     with get_db() as db:
         db.execute(
-            "UPDATE task SET title = ?, description = ? ,color = ? WHERE id = ?",
-            (title, description, color, task_id),
+            "UPDATE task SET title = ?, description = ?, color = ?, pinned = ? WHERE id = ?",
+            (title, description, color, pinned, task_id),
         )
     return jsonify(find_task(task_id))
 

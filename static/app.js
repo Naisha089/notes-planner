@@ -7,6 +7,15 @@ const deleteButton = document.getElementById("delete");
 
 let currentId = null;
 let currentColor = "white";
+let currentPinned = false;
+const pinButton = document.getElementById("pin");
+
+function setPin(value) {
+  currentPinned = value;
+  pinButton.textContent = value ? "Unpin" : "Pin";
+  pinButton.classList.toggle("on", value);
+}
+
 const swatches = document.querySelectorAll(".swatch");
 
 function pickColor(color) {
@@ -24,7 +33,7 @@ function makeCard(task) {
   const card = document.createElement("article");
  card.className = "card " + task.color;
   const title = document.createElement("h2");
-  title.textContent = task.title;
+  title.textContent = (task.pinned ? "📌 " : "") + task.title;
   const text = document.createElement("p");
   text.textContent = task.description;
   card.append(title, text);
@@ -37,8 +46,11 @@ function openPopup(task) {
   titleInput.value = task ? task.title : "";
   descriptionInput.value = task ? task.description : "";
   deleteButton.hidden = !task;
+  pickColor(task ? task.color : "white");
+  setPin(task ? task.pinned === 1 : false);
   popup.showModal();
 }
+
 
 async function saveTask(event) {
   event.preventDefault();
@@ -49,6 +61,7 @@ async function saveTask(event) {
       title: titleInput.value,
       description: descriptionInput.value,
       color: currentColor,
+      pinned: currentPinned,
     }),
   });
   if (!response.ok) {
@@ -77,4 +90,5 @@ form.addEventListener("submit", saveTask);
 
 
 swatches.forEach((s) => s.addEventListener("click", () => pickColor(s.dataset.color)));
+pinButton.addEventListener("click", () => setPin(!currentPinned));
 loadTasks();
