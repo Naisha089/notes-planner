@@ -105,3 +105,95 @@ textarea {
   margin-right: auto;
   color: #b3261e;
 }
+
+.colors {
+  display: flex;
+  gap: 8px;
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid #ccc;
+  border-radius: 50%;
+}
+
+.swatch.picked {
+  border-color: #202124;
+}
+
+.white { background: #ffffff; }
+.yellow { background: #fff8b8; }
+.green { background: #e2f6d3; }
+.blue { background: #d4e4ed; }
+.pink { background: #fdcfe8; }
+.purple { background: #e9e3f7; }
+
+#pin.on {
+  background: #202124;
+  color: white;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#items li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#items input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+#items input[type="text"] {
+  flex: 1;
+  padding: 6px 8px;
+}
+
+#items li.done input[type="text"] {
+  color: #777;
+  text-decoration: line-through;
+}
+
+#items button {
+  padding: 4px 10px;
+}
+
+.add-item {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.note {
+  margin: 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.card-items {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.card-items li.done {
+  color: #777;
+  text-decoration: line-through;
+}
