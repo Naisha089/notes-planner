@@ -1,5 +1,6 @@
 import sqlite3
 from pathlib import Path
+from urllib.parse import urlparse
 
 from flask import Flask, g, jsonify, render_template, request
 
@@ -23,6 +24,12 @@ CREATE TABLE IF NOT EXISTS checklist_item (
     task_id INTEGER NOT NULL,
     text TEXT NOT NULL,
     done INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS link (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    task_id INTEGER NOT NULL,
+    url TEXT NOT NULL
 );
 """
 
@@ -56,6 +63,14 @@ def read_input():
     return title, description, color, pinned
 
 
+def is_safe_url(url):
+    # Only real web addresses. This blocks things like javascript:
+    if len(url) > 2000:
+        return False
+    parts = urlparse(url)
+    return parts.scheme in ("http", "https") and bool(parts.netloc)
+
+
 def find_task(task_id):
     row = get_db().execute("SELECT * FROM task WHERE id = ?", (task_id,)).fetchone()
     return dict(row) if row else None
@@ -63,6 +78,11 @@ def find_task(task_id):
 
 def find_item(item_id):
     row = get_db().execute("SELECT * FROM checklist_item WHERE id = ?", (item_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def find_link(link_id):
+    row = get_db().execute("SELECT * FROM link WHERE id = ?", (link_id,)).fetchone()
     return dict(row) if row else None
 
 
@@ -76,8 +96,10 @@ def list_tasks():
     db = get_db()
     tasks = [dict(row) for row in db.execute("SELECT * FROM task ORDER BY pinned DESC, id DESC")]
     items = [dict(row) for row in db.execute("SELECT * FROM checklist_item ORDER BY id")]
+    links = [dict(row) for row in db.execute("SELECT * FROM link ORDER BY id")]
     for task in tasks:
         task["checklist"] = [item for item in items if item["task_id"] == task["id"]]
+        task["links"] = [link for link in links if link["task_id"] == task["id"]]
     return jsonify(tasks)
 
 
@@ -115,6 +137,7 @@ def delete_task(task_id):
         return jsonify(error="Task not found"), 404
     with get_db() as db:
         db.execute("DELETE FROM checklist_item WHERE task_id = ?", (task_id,))
+        db.execute("DELETE FROM link WHERE task_id = ?", (task_id,))
         db.execute("DELETE FROM task WHERE id = ?", (task_id,))
     return "", 204
 
@@ -162,5 +185,31 @@ def delete_item(item_id):
     return "", 204
 
 
+@app.post("/api/tasks/<int:task_id>/links")
+def add_link(task_id):
+    if not find_task(task_id):
+        return jsonify(error="Task not found"), 404
+    data = request.get_json(silent=True) or {}
+    url = str(data.get("url", "")).strip()
+    if not is_safe_url(url):
+        return jsonify(error="Link must start with http:// or https://"), 400
+    with get_db() as db:
+        cursor = db.execute(
+            "INSERT INTO link (task_id, url) VALUES (?, ?)",
+            (task_id, url),
+        )
+    return jsonify(find_link(cursor.lastrowid)), 201
+
+
+@app.delete("/api/links/<int:link_id>")
+def delete_link(link_id):
+    if not find_link(link_id):
+        return jsonify(error="Link not found"), 404
+    with get_db() as db:
+        db.execute("DELETE FROM link WHERE id = ?", (link_id,))
+    return "", 204
+
+
 if __name__ == "__main__":
     app.run(debug=True)
+    
