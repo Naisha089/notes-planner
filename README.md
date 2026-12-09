@@ -34,3 +34,5 @@ The database file notes.db is made on the first run.
 * Stages and drag and drop
 * Tests and GitHub Actions
 * Images
+
+Status : Step 4 is in progress 
