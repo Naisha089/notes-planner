@@ -18,14 +18,21 @@
     <form id="task-form">
       <input id="title" placeholder="Title" required>
       <textarea id="description" placeholder="Text" rows="6"></textarea>
-        <section id="checklist">
+      <section id="checklist">
         <ul id="items"></ul>
         <div class="add-item">
           <input id="new-item" placeholder="Add item">
           <button id="add-item" type="button">Add</button>
         </div>
       </section>
-      <p id="checklist-note" class="note">Save the task first, then open it to add a checklist.</p>
+      <section id="links">
+        <ul id="link-list"></ul>
+        <div class="add-item">
+          <input id="new-link" placeholder="Add link (https://...)">
+          <button id="add-link" type="button">Add</button>
+        </div>
+      </section>
+      <p id="checklist-note" class="note">Save the task first, then open it to add a checklist and links.</p>
       <div class="colors">
         <button type="button" class="swatch white" data-color="white" title="White"></button>
         <button type="button" class="swatch yellow" data-color="yellow" title="Yellow"></button>
@@ -33,8 +40,8 @@
         <button type="button" class="swatch blue" data-color="blue" title="Blue"></button>
         <button type="button" class="swatch pink" data-color="pink" title="Pink"></button>
         <button type="button" class="swatch purple" data-color="purple" title="Purple"></button>
-        </div>
-            <div class="actions">
+      </div>
+      <div class="actions">
         <button id="delete" type="button">Delete</button>
         <button id="pin" type="button">Pin</button>
         <button id="close" type="button">Close</button>

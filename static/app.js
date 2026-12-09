@@ -10,11 +10,15 @@ const checklistBox = document.getElementById("checklist");
 const checklistNote = document.getElementById("checklist-note");
 const itemList = document.getElementById("items");
 const newItemInput = document.getElementById("new-item");
+const linksBox = document.getElementById("links");
+const linkList = document.getElementById("link-list");
+const newLinkInput = document.getElementById("new-link");
 
 let currentId = null;
 let currentColor = "white";
 let currentPinned = false;
 let currentItems = [];
+let currentLinks = [];
 
 function pickColor(color) {
   currentColor = color;
@@ -57,6 +61,12 @@ function makeCard(task) {
     list.append(line);
   }
   card.append(title, text, list);
+  if (task.links.length > 0) {
+    const count = document.createElement("p");
+    count.className = "card-links";
+    count.textContent = "🔗 " + task.links.length + (task.links.length === 1 ? " link" : " links");
+    card.append(count);
+  }
   card.addEventListener("click", () => openPopup(task));
   return card;
 }
@@ -69,10 +79,14 @@ function openPopup(task) {
   pickColor(task ? task.color : "white");
   setPin(task ? task.pinned === 1 : false);
   currentItems = task ? task.checklist : [];
+  currentLinks = task ? task.links : [];
   checklistBox.hidden = !task;
+  linksBox.hidden = !task;
   checklistNote.hidden = Boolean(task);
   newItemInput.value = "";
+  newLinkInput.value = "";
   showChecklist();
+  showLinks();
   popup.showModal();
 }
 
@@ -137,6 +151,51 @@ async function removeItem(item) {
   loadTasks();
 }
 
+function showLinks() {
+  linkList.replaceChildren(...currentLinks.map(makeLinkRow));
+}
+
+function makeLinkRow(link) {
+  const row = document.createElement("li");
+  const anchor = document.createElement("a");
+  anchor.href = link.url;
+  anchor.target = "_blank";
+  anchor.rel = "noopener noreferrer";
+  anchor.textContent = link.url;
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.textContent = "×";
+  remove.title = "Remove link";
+  remove.addEventListener("click", () => removeLink(link));
+  row.append(anchor, remove);
+  return row;
+}
+
+async function addLink() {
+  const url = newLinkInput.value.trim();
+  if (!url) return;
+  const response = await sendJson(`/api/tasks/${currentId}/links`, "POST", { url: url });
+  if (!response.ok) {
+    alert("Link must start with http:// or https://");
+    return;
+  }
+  currentLinks.push(await response.json());
+  newLinkInput.value = "";
+  showLinks();
+  loadTasks();
+}
+
+async function removeLink(link) {
+  const response = await fetch(`/api/links/${link.id}`, { method: "DELETE" });
+  if (!response.ok) {
+    alert("Could not remove link.");
+    return;
+  }
+  currentLinks.splice(currentLinks.indexOf(link), 1);
+  showLinks();
+  loadTasks();
+}
+
 async function saveTask(event) {
   event.preventDefault();
   const response = await sendJson(currentId ? `/api/tasks/${currentId}` : "/api/tasks", currentId ? "PUT" : "POST", {
@@ -167,6 +226,7 @@ async function deleteTask() {
 document.getElementById("new-task").addEventListener("click", () => openPopup(null));
 document.getElementById("close").addEventListener("click", () => popup.close());
 document.getElementById("add-item").addEventListener("click", addItem);
+document.getElementById("add-link").addEventListener("click", addLink);
 deleteButton.addEventListener("click", deleteTask);
 form.addEventListener("submit", saveTask);
 swatches.forEach((s) => s.addEventListener("click", () => pickColor(s.dataset.color)));
@@ -176,6 +236,13 @@ newItemInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
     event.preventDefault();
     addItem();
+  }
+});
+
+newLinkInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    addLink();
   }
 });
 
